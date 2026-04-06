@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Electric Interactive Roadmap</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM (React 18) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel for in-browser JSX compilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-200">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // --- Inline SVG Icons (Replacing lucide-react) ---
+    const IconBase = ({ children, className }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        {children}
+      </svg>
+    );
+
+    const PlayCircle = ({ className }) => <IconBase className={className}><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></IconBase>;
+    const Zap = ({ className }) => <IconBase className={className}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></IconBase>;
+    const Activity = ({ className }) => <IconBase className={className}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></IconBase>;
+    const GitCommit = ({ className }) => <IconBase className={className}><circle cx="12" cy="12" r="3"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/></IconBase>;
+    const Search = ({ className }) => <IconBase className={className}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></IconBase>;
+    const BookOpen = ({ className }) => <IconBase className={className}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></IconBase>;
+    const Cpu = ({ className }) => <IconBase className={className}><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></IconBase>;
+    const CheckCircle2 = ({ className }) => <IconBase className={className}><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></IconBase>;
+    const ChevronRight = ({ className }) => <IconBase className={className}><polyline points="9 18 15 12 9 6"/></IconBase>;
+    const Trophy = ({ className }) => <IconBase className={className}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></IconBase>;
+    const Star = ({ className }) => <IconBase className={className}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></IconBase>;
+    const MonitorPlay = ({ className }) => <IconBase className={className}><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/><path d="m10 8 5 3-5 3Z"/></IconBase>;
+    const X = ({ className }) => <IconBase className={className}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></IconBase>;
+
+    // --- Data Models ---
+    const syllabusMap = [
+      {
+        id: 1,
+        title: "1. Fundamental Concepts",
+        icon: <Activity className="w-6 h-6 text-indigo-400" />,
+        theme: "indigo",
+        description: "Charge carriers, mechanisms, and drift velocity.",
+        topics: [
+          { name: "Mechanism of Current & Charge Carriers", video: "https://www.youtube.com/watch?v=6K1Bl0cqecE", channel: "Khan Academy" },
+          { name: "Drift Velocity Formula & Derivation", video: "https://www.youtube.com/watch?v=-0Twobe3T18", channel: "Khan Academy India" }
+        ]
+      },
+      {
+        id: 2,
+        title: "2. Ohm's Law & Resistance",
+        icon: <Zap className="w-6 h-6 text-amber-400" />,
+        theme: "amber",
+        description: "Macroscopic and microscopic views of resistance.",
+        topics: [
+          { name: "Ohm's law", video: "https://www.youtube.com/watch?v=F_vLWkkOETI", channel: "Khan Academy" },
+          { name: "Resistivity and Conductivity", video: "https://www.youtube.com/watch?v=4rsswT_Rv1M", channel: "Khan Academy" },
+          { name: "Temperature Dependence of Resistivity", video: "https://www.youtube.com/watch?v=vLG-6ohzqSo", channel: "Top English Resource" }
+        ]
+      },
+      {
+        id: 3,
+        title: "3. Resistor Networks(+Bonus)",
+        icon: <GitCommit className="w-6 h-6 text-emerald-400" />,
+        theme: "emerald",
+        description: "Combining components in electrical circuits.",
+        topics: [
+          { name: "Resistors in Series ", video: "https://www.youtube.com/watch?v=P_SELh0dPW0", channel: "Khan Academy" },
+          { name: "Resistors in Parallel 1", video: "https://www.youtube.com/watch?v=MHADYILlW1E", channel: "Khan Academy" },
+          { name: "Resistors in Parallel 2", video: "https://www.youtube.com/watch?v=0IeWoAiHbAY", channel: "Khan Academy" },
+          { name: "Resistors in Parallel 3", video: "https://www.youtube.com/watch?v=S0AJZjt0sEg", channel: "Khan Academy" },
+          { name: "Simplifying resistors", video: "https://www.youtube.com/watch?v=tnYQ_tQmYrM", channel: "Khan Academy" },
+          { name: "Visual: Parallel Voltage Logic", type: "interactive", channel: "Simulation" }
+        ]
+      },
+      {
+        id: 4,
+        title: "4. Energy, Power & EMF",
+        icon: <Zap className="w-6 h-6 text-rose-400" />,
+        theme: "rose",
+        description: "Work done by circuits and real-world batteries.",
+        topics: [
+          { name: "EMF, Internal Resistance & Terminal Voltage", video: "https://www.youtube.com/watch?v=R1QN_0fcZ_8", channel: "Organic Chem Tutor" },
+          { name: "Cells Connected in Series", video: "https://www.youtube.com/watch?v=AzWvg3ZiBNQ", channel: "Khan Academy India" },
+          { name: "Cells Connected in Parallel", video: "https://www.youtube.com/watch?v=HWaNf1utfto", channel: "Khan Academy India" }
+        ]
+      },
+      {
+        id: 5,
+        title: "5. Kirchhoff's Laws",
+        icon: <Cpu className="w-6 h-6 text-violet-400" />,
+        theme: "violet",
+        description: "Analyzing complex, multi-loop circuits.",
+        topics: [
+          { name: "Kirchhoff's Current Law (KCL)", video: "https://www.youtube.com/watch?v=ZQ_jW2mwegU", channel: "Khan Academy" },
+          { name: "Kirchhoff's Voltage Law (KVL) in Loops", video: "https://www.youtube.com/watch?v=14Rcbm5m3dQ", channel: "Khan Academy India" }
+        ]
+      },
+      {
+        id: 6,
+        title: "6. Measuring Instruments",
+        icon: <Search className="w-6 h-6 text-cyan-400" />,
+        theme: "cyan",
+        description: "Measuring current, voltage, and resistance.",
+        topics: [
+          { name: "Moving Coil Galvanometer", video: "https://www.youtube.com/watch?v=EZ4qUCY0Tg4", channel: "Khan Academy India" },
+          { name: "Conversion to Ammeters and Voltmeters", video: "https://www.youtube.com/watch?v=sMLN0f5enAA", channel: "Khan Academy India" }
+        ]
+      },
+      {
+        id: 7,
+        title: "7. Bridge Circuits & Potentiometer",
+        icon: <BookOpen className="w-6 h-6 text-fuchsia-400" />,
+        theme: "fuchsia",
+        description: "Precision measurement techniques.",
+        topics: [
+          { name: "Wheatstone Bridge & its Logic", video: "https://www.youtube.com/watch?v=-gcBVaCIKhE", channel: "Khan Academy India" },
+          { name: "Meter Bridge Principle & Working", video: "https://www.youtube.com/watch?v=nqx8vIdHVkQ", channel: "Khan Academy India" },
+          { name: "Principle of the Potentiometer", video: "https://www.youtube.com/watch?v=ZkQIIvhuV-s", channel: "Khan Academy India" },
+          { name: "Comparing EMFs using a Potentiometer", video: "https://www.youtube.com/watch?v=gT8B25sZ17w", channel: "Khan Academy India" }
+        ]
+      }
+    ];
+
+    // Neon Dark Mode Themes
+    const themeClasses = {
+      indigo: { bg: "bg-indigo-950/40", text: "text-indigo-400", border: "border-indigo-500/30", accent: "bg-indigo-500", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(99,102,241,0.5)]", line: "shadow-[0_0_15px_rgba(99,102,241,0.8)]" },
+      amber: { bg: "bg-amber-950/40", text: "text-amber-400", border: "border-amber-500/30", accent: "bg-amber-500", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(245,158,11,0.5)]", line: "shadow-[0_0_15px_rgba(245,158,11,0.8)]" },
+      emerald: { bg: "bg-emerald-950/40", text: "text-emerald-400", border: "border-emerald-500/30", accent: "bg-emerald-500", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(16,185,129,0.5)]", line: "shadow-[0_0_15px_rgba(16,185,129,0.8)]" },
+      rose: { bg: "bg-rose-950/40", text: "text-rose-400", border: "border-rose-500/30", accent: "bg-rose-500", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(244,63,94,0.5)]", line: "shadow-[0_0_15px_rgba(244,63,94,0.8)]" },
+      violet: { bg: "bg-violet-950/40", text: "text-violet-400", border: "border-violet-500/30", accent: "bg-violet-500", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(139,92,246,0.5)]", line: "shadow-[0_0_15px_rgba(139,92,246,0.8)]" },
+      cyan: { bg: "bg-cyan-950/40", text: "text-cyan-400", border: "border-cyan-500/30", accent: "bg-cyan-500", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(6,182,212,0.5)]", line: "shadow-[0_0_15px_rgba(6,182,212,0.8)]" },
+      fuchsia: { bg: "bg-fuchsia-950/40", text: "text-fuchsia-400", border: "border-fuchsia-500/30", accent: "bg-fuchsia-500", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(217,70,239,0.5)]", line: "shadow-[0_0_15px_rgba(217,70,239,0.8)]" },
+    };
+
+    // --- Interactive Simulation Component ---
+    function ParallelVoltageSim({ onClose }) {
+      return (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/90 backdrop-blur-xl p-4 animate-fade-in">
+          <div className="bg-slate-900 border border-cyan-500/50 rounded-3xl max-w-4xl w-full p-6 shadow-[0_0_50px_rgba(6,182,212,0.2)] relative overflow-hidden flex flex-col">
+            
+            {/* Header */}
+            <div className="flex justify-between items-center mb-6 relative z-10">
+              <h2 className="text-2xl md:text-3xl font-black text-cyan-400 drop-shadow-[0_0_8px_rgba(6,182,212,0.8)] flex items-center gap-3">
+                <MonitorPlay className="w-8 h-8" />
+                Parallel Voltage Visualization
+              </h2>
+              <button 
+                onClick={onClose} 
+                className="p-2 rounded-full bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-transparent hover:border-rose-500/50 transition-all"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            {/* Circuit Diagram Area */}
+            <div className="relative w-full aspect-video bg-slate-950 rounded-2xl border border-slate-800 flex items-center justify-center shadow-inner overflow-hidden mb-6">
+               <svg viewBox="0 0 400 300" className="w-full h-full">
+                  {/* High Potential Node (Red) */}
+                  <path d="M 60 150 L 60 60 L 300 60" stroke="#f43f5e" strokeWidth="6" fill="none" className="drop-shadow-[0_0_12px_rgba(244,63,94,1)] opacity-90"/>
+                  <path d="M 160 60 L 160 110" stroke="#f43f5e" strokeWidth="6" className="drop-shadow-[0_0_12px_rgba(244,63,94,1)] opacity-90"/>
+                  <path d="M 300 60 L 300 110" stroke="#f43f5e" strokeWidth="6" className="drop-shadow-[0_0_12px_rgba(244,63,94,1)] opacity-90"/>
+                  
+                  {/* Low Potential Node (Blue) */}
+                  <path d="M 60 150 L 60 240 L 300 240" stroke="#3b82f6" strokeWidth="6" fill="none" className="drop-shadow-[0_0_12px_rgba(59,130,246,1)] opacity-90"/>
+                  <path d="M 160 240 L 160 190" stroke="#3b82f6" strokeWidth="6" className="drop-shadow-[0_0_12px_rgba(59,130,246,1)] opacity-90"/>
+                  <path d="M 300 240 L 300 190" stroke="#3b82f6" strokeWidth="6" className="drop-shadow-[0_0_12px_rgba(59,130,246,1)] opacity-90"/>
+
+                  {/* Battery */}
+                  <rect x="40" y="130" width="40" height="40" rx="4" fill="#1e293b" stroke="#cbd5e1" strokeWidth="3"/>
+                  <text x="60" y="155" fill="white" textAnchor="middle" fontSize="12" fontWeight="bold">12V</text>
+                  <text x="60" y="125" fill="#f43f5e" textAnchor="middle" fontSize="20" fontWeight="bold">+</text>
+                  <text x="60" y="185" fill="#3b82f6" textAnchor="middle" fontSize="20" fontWeight="bold">-</text>
+
+                  {/* Resistors */}
+                  <g transform="translate(145, 110)">
+                    <rect x="0" y="0" width="30" height="80" rx="4" fill="#334155" stroke="#94a3b8" strokeWidth="2"/>
+                    <text x="15" y="45" fill="white" textAnchor="middle" fontSize="14" fontWeight="bold">R1</text>
+                  </g>
+                  <g transform="translate(285, 110)">
+                    <rect x="0" y="0" width="30" height="80" rx="4" fill="#334155" stroke="#94a3b8" strokeWidth="2"/>
+                    <text x="15" y="45" fill="white" textAnchor="middle" fontSize="14" fontWeight="bold">R2</text>
+                  </g>
+
+                  {/* Voltmeters */}
+                  <g transform="translate(190, 135)" className="animate-pop-in" style={{animationDelay: '0.5s'}}>
+                    <rect x="0" y="0" width="60" height="30" rx="6" fill="#020617" stroke="#2dd4bf" strokeWidth="2" className="drop-shadow-[0_0_8px_#2dd4bf]"/>
+                    <text x="30" y="20" fill="#2dd4bf" textAnchor="middle" fontSize="12" fontWeight="bold">12.0 V</text>
+                    <path d="M -15 15 L 0 15" stroke="#94a3b8" strokeWidth="2" strokeDasharray="2 2" />
+                  </g>
+                  
+                  <g transform="translate(330, 135)" className="animate-pop-in" style={{animationDelay: '1s'}}>
+                    <rect x="0" y="0" width="60" height="30" rx="6" fill="#020617" stroke="#2dd4bf" strokeWidth="2" className="drop-shadow-[0_0_8px_#2dd4bf]"/>
+                    <text x="30" y="20" fill="#2dd4bf" textAnchor="middle" fontSize="12" fontWeight="bold">12.0 V</text>
+                    <path d="M -15 15 L 0 15" stroke="#94a3b8" strokeWidth="2" strokeDasharray="2 2" />
+                  </g>
+
+                  {/* High/Low Potential Labels */}
+                  <text x="160" y="45" fill="#f43f5e" textAnchor="middle" fontSize="12" fontWeight="bold" className="drop-shadow-md">High Potential Node</text>
+                  <text x="160" y="265" fill="#3b82f6" textAnchor="middle" fontSize="12" fontWeight="bold" className="drop-shadow-md">Low Potential Node</text>
+
+                  {/* Current flow animation */}
+                  <path d="M 60 130 L 60 60 L 300 60 L 300 110" stroke="#fbbf24" strokeWidth="2" fill="none" className="animate-dash-flow opacity-70"/>
+                  <path d="M 160 60 L 160 110" stroke="#fbbf24" strokeWidth="2" fill="none" className="animate-dash-flow opacity-70"/>
+                  <path d="M 160 190 L 160 240 L 60 240 L 60 170" stroke="#fbbf24" strokeWidth="2" fill="none" className="animate-dash-flow opacity-70"/>
+                  <path d="M 300 190 L 300 240 L 160 240" stroke="#fbbf24" strokeWidth="2" fill="none" className="animate-dash-flow opacity-70"/>
+               </svg>
+            </div>
+
+            {/* Explanation */}
+            <div className="bg-slate-800/50 p-5 rounded-xl border border-slate-700 relative z-10">
+              <p className="text-slate-300 text-sm md:text-base leading-relaxed">
+                Notice the <strong className="text-rose-400">Red Wire</strong> and the <strong className="text-blue-400">Blue Wire</strong>. 
+                In a parallel circuit, components share the exact same starting node (high potential) and ending node (low potential). 
+                Because there are no other components in the way on those main wires, the voltage drop 
+                <strong className="text-teal-400"> (ΔV = High - Low) </strong> is mathematically identical across all parallel branches!
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- Sub Components ---
+    function ModuleCard({ module, completedTopics, toggleTopic, onLaunchInteractive, align, recentlyToggled }) {
+      const isCompleted = module.topics.every(t => completedTopics.includes(t.name));
+
+      return (
+        <div className={`w-full bg-slate-900/60 backdrop-blur-xl rounded-3xl p-7 shadow-2xl transition-all duration-500 hover:-translate-y-1.5 relative overflow-hidden group ${isCompleted ? 'border border-emerald-500/50 shadow-[0_0_30px_-10px_rgba(16,185,129,0.3)]' : `border border-slate-800 hover:border-slate-600 ${themeClasses[module.theme].glow}`}`}>
+          
+          {/* Glowing Top Neon Tube */}
+          <div className={`absolute top-0 left-0 w-full h-1 transition-all duration-500 ${isCompleted ? 'bg-emerald-400 shadow-[0_0_15px_rgba(52,211,153,1)]' : `${themeClasses[module.theme].accent} ${themeClasses[module.theme].line}`}`}></div>
+
+          <div className="flex items-center gap-4 mb-5 relative z-10">
+            <div className={`p-3.5 rounded-2xl transition-colors duration-500 border ${isCompleted ? 'bg-emerald-950/60 text-emerald-400 border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.4)]' : `${themeClasses[module.theme].bg} ${themeClasses[module.theme].text} ${themeClasses[module.theme].border}`}`}>
+              {isCompleted ? <CheckCircle2 className="w-6 h-6" /> : module.icon}
+            </div>
+            <h2 className="text-2xl font-black text-slate-100 leading-tight tracking-wide">{module.title}</h2>
+          </div>
+          
+          <p className="text-sm text-slate-400 mb-6 pl-2 font-medium">{module.description}</p>
+          
+          <div className="space-y-3">
+            {module.topics.map((topic, i) => {
+              const isDone = completedTopics.includes(topic.name);
+              const isJustToggled = recentlyToggled === topic.name;
+              const isKAIndia = topic.channel.includes("Khan Academy India");
+              const isKAMain = topic.channel === "Khan Academy";
+              
+              return (
+                <div 
+                  key={i} 
+                  className={`flex flex-col gap-2 p-4 rounded-2xl border transition-all duration-300 cursor-pointer ${isDone ? 'bg-emerald-950/20 border-emerald-900/50 shadow-[inset_0_0_20px_rgba(16,185,129,0.05)]' : 'bg-slate-950/50 border-slate-800 hover:border-slate-600 hover:bg-slate-800/50'} ${isJustToggled ? 'animate-spark-pop' : ''}`}
+                  onClick={() => toggleTopic(topic.name)}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <button 
+                      className="flex-shrink-0 mt-0.5 focus:outline-none group/btn relative"
+                      onClick={(e) => { e.stopPropagation(); toggleTopic(topic.name); }}
+                    >
+                      {isDone ? (
+                        <div className={isJustToggled ? 'animate-spark-pop' : ''}>
+                          <CheckCircle2 className="w-6 h-6 text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+                        </div>
+                      ) : (
+                        <div className="w-6 h-6 rounded-full border-2 border-slate-600 group-hover/btn:border-cyan-400 group-hover:border-cyan-400 transition-colors bg-slate-900 shadow-[inset_0_0_10px_rgba(0,0,0,0.5)]"></div>
+                      )}
+                    </button>
+                    <span className={`flex-1 text-sm md:text-base font-bold leading-snug transition-all duration-300 ${isDone ? 'text-slate-500 line-through decoration-emerald-900/50' : 'text-slate-200'}`}>
+                      {topic.name}
+                    </span>
+                  </div>
+                  
+                  <div className="ml-9 flex items-center justify-between mt-1">
+                    <span className={`text-[10px] md:text-[11px] px-2.5 py-1.5 rounded-md font-bold tracking-wider uppercase border ${topic.type === 'interactive' ? 'bg-fuchsia-950/50 text-fuchsia-300 border-fuchsia-900' : (isKAIndia ? 'bg-indigo-950/50 text-indigo-300 border-indigo-900' : isKAMain ? 'bg-teal-950/50 text-teal-300 border-teal-900' : 'bg-slate-800 text-slate-400 border-slate-700')}`}>
+                      {topic.channel}
+                    </span>
+                    
+                    {topic.type === 'interactive' ? (
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); onLaunchInteractive(); }}
+                        className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg transition-all duration-300 border ${isDone ? 'text-emerald-400 border-emerald-900/50 hover:bg-emerald-900/30' : 'text-fuchsia-400 border-fuchsia-900/50 bg-fuchsia-950/20 hover:bg-fuchsia-900/40 hover:text-fuchsia-300 hover:shadow-[0_0_10px_rgba(217,70,239,0.3)]'}`}
+                      >
+                        <MonitorPlay className="w-4 h-4" />
+                        <span>Launch</span>
+                        <ChevronRight className="w-3 h-3 -ml-1 opacity-60" />
+                      </button>
+                    ) : (
+                      <a 
+                        href={topic.video} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg transition-all duration-300 border ${isDone ? 'text-emerald-400 border-emerald-900/50 hover:bg-emerald-900/30' : 'text-cyan-400 border-cyan-900/50 bg-cyan-950/20 hover:bg-cyan-900/40 hover:text-cyan-300 hover:shadow-[0_0_10px_rgba(6,182,212,0.3)]'}`}
+                      >
+                        <PlayCircle className="w-4 h-4" />
+                        <span>Watch</span>
+                        <ChevronRight className="w-3 h-3 -ml-1 opacity-60" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    // --- Main Component ---
+    function App() {
+      const [completedTopics, setCompletedTopics] = useState([]);
+      const [recentlyToggled, setRecentlyToggled] = useState(null);
+      const [showCelebration, setShowCelebration] = useState(false);
+      const [showSimulation, setShowSimulation] = useState(false);
+
+      const calculateProgress = () => {
+        let total = 0;
+        syllabusMap.forEach(module => total += module.topics.length);
+        return Math.round((completedTopics.length / total) * 100);
+      };
+
+      const progress = calculateProgress();
+
+      useEffect(() => {
+        if (progress === 100) {
+          setShowCelebration(true);
+          setTimeout(() => setShowCelebration(false), 3500);
+        }
+      }, [progress]);
+
+      const toggleTopic = (topicName) => {
+        setRecentlyToggled(topicName);
+        setTimeout(() => setRecentlyToggled(null), 500); 
+        
+        if (completedTopics.includes(topicName)) {
+          setCompletedTopics(completedTopics.filter(t => t !== topicName));
+        } else {
+          setCompletedTopics([...completedTopics, topicName]);
+        }
+      };
+
+      return (
+        <div className={`min-h-screen font-sans pb-24 transition-colors duration-1000 ${progress === 100 ? 'bg-slate-950' : 'bg-slate-950'} text-slate-200 overflow-hidden relative`}>
+          
+          {/* Sci-Fi Blueprint Background Grid */}
+          <div className="absolute inset-0 z-0 opacity-20" style={{
+            backgroundImage: `linear-gradient(to right, #334155 1px, transparent 1px), linear-gradient(to bottom, #334155 1px, transparent 1px)`,
+            backgroundSize: `40px 40px`,
+            maskImage: `radial-gradient(ellipse at top, black 40%, transparent 80%)`,
+            WebkitMaskImage: `radial-gradient(ellipse at top, black 40%, transparent 80%)`
+          }}></div>
+
+          {/* Custom Electric Keyframe Animations */}
+          <style dangerouslySetInnerHTML={{__html: `
+            @keyframes fadeInUp {
+              from { opacity: 0; transform: translateY(40px) scale(0.95); }
+              to { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            @keyframes spark-pop {
+              0% { transform: scale(0.5); opacity: 0; filter: brightness(2) drop-shadow(0 0 10px #0ff); }
+              70% { transform: scale(1.15); opacity: 1; filter: brightness(1.5) drop-shadow(0 0 20px #0ff); }
+              100% { transform: scale(1); opacity: 1; filter: brightness(1) drop-shadow(0 0 0px #0ff); }
+            }
+            @keyframes pulseGlow {
+              0%, 100% { box-shadow: 0 0 20px 0px rgba(16, 185, 129, 0.4); }
+              50% { box-shadow: 0 0 40px 15px rgba(16, 185, 129, 0.8); }
+            }
+            @keyframes float {
+              0%, 100% { transform: translate(-50%, -50%); }
+              50% { transform: translate(-50%, calc(-50% - 8px)); }
+            }
+            /* The chaotic spark at the end of the line */
+            @keyframes spark-flicker {
+              0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; transform: translate(-50%, 50%) scale(1); filter: brightness(1.2); }
+              20%, 24%, 55% { opacity: 0.4; transform: translate(-50%, 50%) scale(0.8); filter: brightness(0.5); }
+              30% { transform: translate(calc(-50% + 2px), calc(50% - 2px)) scale(1.2); }
+              80% { transform: translate(calc(-50% - 2px), calc(50% + 2px)) scale(1.1); }
+            }
+            /* Traveling particles on the line */
+            @keyframes travelSparks {
+              0% { top: 0; opacity: 0; transform: translateX(-50%) scale(1); }
+              10% { opacity: 1; transform: translateX(-50%) scale(1.5); }
+              90% { opacity: 1; transform: translateX(-50%) scale(1.5); }
+              100% { top: 100%; opacity: 0; transform: translateX(-50%) scale(1); }
+            }
+            @keyframes dash-flow {
+              to { stroke-dashoffset: -20; }
+            }
+            .animate-dash-flow {
+              stroke-dasharray: 10;
+              animation: dash-flow 1s linear infinite;
+            }
+            .animate-fade-in {
+              animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+              opacity: 0;
+            }
+            .animate-spark-pop {
+              animation: spark-pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            }
+            .animate-float {
+              animation: float 4s ease-in-out infinite;
+            }
+            .spark-particle {
+              position: absolute;
+              left: 50%;
+              width: 2px;
+              background: #fff;
+              border-radius: 4px;
+              box-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+              animation: travelSparks linear infinite;
+            }
+          `}} />
+
+          {/* STICKY HORIZONTAL PROGRESS BAR (Glass/Neon) */}
+          <div className={`sticky top-0 z-50 transition-all duration-300 ${progress > 0 ? 'bg-slate-950/80 backdrop-blur-xl border-b border-slate-800 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] py-4' : 'bg-transparent py-6'}`}>
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+              
+              <div className="flex items-center gap-3">
+                <div className={`p-2 rounded-xl border transition-colors duration-500 ${progress === 100 ? 'bg-emerald-950/80 border-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.5)]' : 'bg-slate-900 border-slate-700 shadow-inner'}`}>
+                  {progress === 100 ? <Trophy className="w-6 h-6 text-emerald-400 drop-shadow-[0_0_5px_rgba(16,185,129,1)]" /> : <Zap className="w-6 h-6 text-cyan-400 fill-cyan-400 drop-shadow-[0_0_8px_rgba(6,182,212,0.8)]" />}
+                </div>
+                <h1 className="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 tracking-tight hidden md:block drop-shadow-sm">
+                  Current Electricity
+                </h1>
+              </div>
+
+              <div className="flex-1 w-full md:max-w-xl">
+                <div className="flex justify-between items-end mb-2 px-1">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">Energy Core</span>
+                  <span className={`text-lg font-black transition-colors duration-300 drop-shadow-[0_0_8px_currentColor] ${progress === 100 ? 'text-emerald-400' : 'text-cyan-400'}`}>{progress}%</span>
+                </div>
+                {/* Horizontal Neon Progress Bar */}
+                <div className="w-full bg-slate-900 rounded-full h-2.5 overflow-hidden relative shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)] border border-slate-800">
+                  <div 
+                    className={`h-full rounded-full relative transition-all duration-1000 ease-out ${progress === 100 ? 'bg-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.8)]' : 'bg-gradient-to-r from-blue-600 via-cyan-400 to-cyan-300 shadow-[0_0_15px_rgba(6,182,212,0.8)]'}`}
+                    style={{ width: `${progress}%` }}
+                  >
+                    {/* Inner hot white core */}
+                    <div className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-transparent to-white/60"></div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          {/* Celebration Overlay */}
+          {showCelebration && (
+            <div className="fixed inset-0 pointer-events-none z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-md animate-fade-in">
+              <div className="bg-slate-900 border border-emerald-500/50 p-10 rounded-3xl shadow-[0_0_50px_rgba(16,185,129,0.4)] flex flex-col items-center animate-pop-in max-w-sm mx-4 text-center relative overflow-hidden">
+                {/* Background glow in popup */}
+                <div className="absolute inset-0 bg-emerald-500/10 blur-2xl"></div>
+                
+                <Trophy className="w-24 h-24 text-emerald-400 mb-6 animate-[pulseGlow_2s_infinite] rounded-full drop-shadow-[0_0_15px_rgba(16,185,129,1)] relative z-10" />
+                <h2 className="text-3xl font-black text-slate-100 mb-3 relative z-10">Theory Mastered!</h2>
+                <p className="text-emerald-400 font-bold text-lg relative z-10">System fully charged.<br/>Initiate Past Paper Protocols.</p>
+              </div>
+            </div>
+          )}
+
+          {/* Header Text Section */}
+          <div className="max-w-4xl mx-auto mb-20 mt-12 text-center px-6 animate-fade-in relative z-10" style={{ animationDelay: '0.1s' }}>
+            <h2 className="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-slate-400 tracking-tight mb-5 drop-shadow-lg">
+              Interactive Roadmap
+            </h2>
+            <p className="text-lg text-cyan-500/80 max-w-2xl mx-auto font-medium leading-relaxed">
+              Connect the circuit. Track your progress as you master English Medium concepts.
+            </p>
+          </div>
+
+          {/* Flowchart Timeline Section */}
+          <div className="max-w-6xl mx-auto relative px-4 sm:px-6 lg:px-8">
+            
+            {/* --- THE ELECTRIC CONNECTION LINE --- */}
+            <div className="absolute left-8 md:left-1/2 top-8 bottom-0 w-1.5 md:w-2 bg-slate-900 border-x border-slate-800 transform -translate-x-1/2 rounded-full z-0 shadow-[inset_0_0_10px_rgba(0,0,0,1)] overflow-hidden">
+               
+               {/* Animated filled timeline energy beam */}
+               <div 
+                 className="absolute top-0 w-full bg-gradient-to-b from-indigo-500 via-cyan-400 to-cyan-300 transition-all duration-1000 ease-out shadow-[0_0_20px_rgba(6,182,212,1)]"
+                 style={{ height: `${progress}%` }}
+               >
+                 {/* Intense white core of the beam */}
+                 <div className="absolute inset-0 w-1/3 left-1/2 transform -translate-x-1/2 bg-white blur-[1px]"></div>
+                 
+                 {/* Traveling Spark Particles inside the active line */}
+                 {progress > 0 && progress < 100 && (
+                   <>
+                     <div className="spark-particle h-4" style={{ animationDuration: '1.5s', animationDelay: '0s' }}></div>
+                     <div className="spark-particle h-8" style={{ animationDuration: '2s', animationDelay: '0.5s' }}></div>
+                     <div className="spark-particle h-3" style={{ animationDuration: '1.2s', animationDelay: '1s' }}></div>
+                   </>
+                 )}
+
+                 {/* The Spark Head (Leading Edge) */}
+                 {progress > 0 && progress < 100 && (
+                   <div className="absolute bottom-0 left-1/2 animate-[spark-flicker_0.1s_infinite]">
+                     {/* Outer glow */}
+                     <div className="w-8 h-8 md:w-10 md:h-10 bg-cyan-400 rounded-full blur-[10px] transform -translate-x-1/2 translate-y-1/2 opacity-80"></div>
+                     {/* Hot core */}
+                     <div className="w-3 h-3 md:w-4 md:h-4 bg-white rounded-full shadow-[0_0_15px_5px_#fff,0_0_30px_10px_#0ff] transform -translate-x-1/2 translate-y-1/2"></div>
+                   </div>
+                 )}
+               </div>
+            </div>
+
+            {/* Modules Mapping */}
+            {syllabusMap.map((module, index) => {
+              const isLeft = index % 2 === 0;
+              const isCompleted = module.topics.every(t => completedTopics.includes(t.name));
+              
+              return (
+              <div 
+                key={module.id} 
+                className="relative z-10 mb-12 md:mb-20 w-full animate-fade-in group/timeline"
+                style={{ animationDelay: (0.1 + (index * 0.1)) + 's' }}
+              >
+                
+                {/* Timeline Node Icon (Energy Orb) perfectly aligned to Grid via exact center offsets */}
+                <div className={`absolute left-8 md:left-1/2 top-12 animate-float flex items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full border-2 z-20 transition-all duration-500 
+                  ${isCompleted ? 'bg-emerald-950 border-emerald-400 text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.6),inset_0_0_15px_rgba(16,185,129,0.4)]' : 
+                  'bg-slate-900 border-slate-700 text-slate-500 shadow-[inset_0_0_10px_rgba(0,0,0,0.8)] group-hover/timeline:scale-110 group-hover/timeline:border-cyan-400 group-hover/timeline:text-cyan-400 group-hover/timeline:shadow-[0_0_20px_rgba(6,182,212,0.5),inset_0_0_10px_rgba(6,182,212,0.3)]'}`}>
+                  
+                  {/* Inner glowing dot if completed */}
+                  {isCompleted && <div className="absolute inset-0 rounded-full bg-emerald-400 blur-md opacity-30"></div>}
+
+                  {isCompleted ? <Star className="w-5 h-5 md:w-6 md:h-6 fill-current relative z-10" /> : <div className="relative z-10 scale-90 md:scale-100">{module.icon}</div>}
+                </div>
+
+                {/* Mobile Full Width Layout */}
+                <div className="w-full pl-20 sm:pl-24 md:hidden">
+                   <ModuleCard 
+                     module={module} 
+                     completedTopics={completedTopics} 
+                     toggleTopic={toggleTopic}
+                     onLaunchInteractive={() => setShowSimulation(true)}
+                     align="left" 
+                     recentlyToggled={recentlyToggled}
+                   />
+                </div>
+
+                {/* Strict Desktop Grid Layout (perfect symmetry) */}
+                <div className="hidden md:grid grid-cols-2 gap-x-16 lg:gap-x-24 w-full items-start">
+                  {isLeft ? (
+                    <>
+                      {/* Left Column: Card */}
+                      <div className="w-full">
+                        <ModuleCard 
+                          module={module} 
+                          completedTopics={completedTopics} 
+                          toggleTopic={toggleTopic}
+                          onLaunchInteractive={() => setShowSimulation(true)}
+                          align="right" 
+                          recentlyToggled={recentlyToggled}
+                        />
+                      </div>
+                      
+                      {/* Right Column: HUD (Aligned to Node Center) */}
+                      <div className="w-full">
+                         <div className="flex items-center gap-3 mt-12 -translate-y-1/2 opacity-0 group-hover/timeline:opacity-100 transition-opacity duration-300">
+                           <div className="w-8 h-[1px] bg-slate-600 relative"><div className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#0ff]"></div></div>
+                           <div className="text-cyan-400/80 font-mono text-xs tracking-[0.2em] uppercase whitespace-nowrap">Sector {module.id}</div>
+                         </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {/* Left Column: HUD (Aligned to Node Center) */}
+                      <div className="w-full flex justify-end">
+                         <div className="flex items-center gap-3 mt-12 -translate-y-1/2 opacity-0 group-hover/timeline:opacity-100 transition-opacity duration-300">
+                           <div className="text-cyan-400/80 font-mono text-xs tracking-[0.2em] uppercase whitespace-nowrap">Sector {module.id}</div>
+                           <div className="w-8 h-[1px] bg-slate-600 relative"><div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#0ff]"></div></div>
+                         </div>
+                      </div>
+
+                      {/* Right Column: Card */}
+                      <div className="w-full">
+                        <ModuleCard 
+                          module={module} 
+                          completedTopics={completedTopics} 
+                          toggleTopic={toggleTopic}
+                          onLaunchInteractive={() => setShowSimulation(true)}
+                          align="left" 
+                          recentlyToggled={recentlyToggled}
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
+                
+              </div>
+            )})}
+
+            {/* Final Completion Node (Reactor Core) */}
+            <div className="relative z-10 flex justify-center mt-20 pb-10 animate-fade-in" style={{ animationDelay: (0.2 + (syllabusMap.length * 0.15)) + 's' }}>
+              <div className={`px-8 py-5 md:px-10 rounded-full font-black flex items-center gap-3 transition-all duration-700 text-center border-2 overflow-hidden relative
+                ${progress === 100 ? 'bg-slate-900 border-emerald-400 text-emerald-400 scale-105 animate-[pulseGlow_2s_infinite] shadow-[0_0_30px_rgba(16,185,129,0.5)]' : 'bg-slate-900 border-slate-800 text-slate-500 shadow-[inset_0_0_20px_rgba(0,0,0,0.8)]'}`}>
+                
+                {/* Reactor Core ambient glow if completed */}
+                {progress === 100 && (
+                  <div className="absolute inset-0 bg-emerald-500/20 blur-xl"></div>
+                )}
+
+                <CheckCircle2 className={`w-7 h-7 flex-shrink-0 relative z-10 ${progress === 100 ? 'text-emerald-400 drop-shadow-[0_0_8px_rgba(16,185,129,1)]' : 'text-slate-600'}`} />
+                <span className="relative z-10 tracking-wide">{progress === 100 ? 'Theory Mastered! Do Past Papers.' : 'Activate all sectors to complete'}</span>
+              </div>
+            </div>
+          </div>
+          
+          {/* Interactive Simulation Modal */}
+          {showSimulation && <ParallelVoltageSim onClose={() => setShowSimulation(false)} />}
+        </div>
+      );
+    }
+
+    // Render the App
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
